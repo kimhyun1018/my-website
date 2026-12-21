@@ -90,9 +90,9 @@
 
           <p>
             Small demand-responsive fleets are judged against contractual limits on passenger wait and detour.
-            The dispatch methods that protect those limits are either fast heuristics or optimizers whose quality
-            depends on how much computation each decision is allowed. This work asks how much of a search planner's
-            quality a learned policy keeps at a millisecond budget, and where on the compute axis an optimizer overtakes it.
+            This work distills a search planner into a neural dispatch policy that decides in milliseconds, then asks
+            two questions: whether a policy trained with three shuttles can run larger fleets without retraining, and
+            how it compares with insertion heuristics and a rolling-horizon optimizer across varied demand.
           </p>
 
           <div class="grid">
@@ -102,19 +102,27 @@
                 <li>A beam-search planner with a guard-first objective serves as the teacher</li>
                 <li>Its decisions are distilled into a neural policy by behavior cloning and expert iteration</li>
                 <li>The policy is then improved by proximal policy optimization held on a leash to the cloned policy</li>
+                <li>The policy is converted once to a form in which no parameter depends on the number of shuttles,
+                    and is not retrained for larger fleets</li>
                 <li>Evaluation is on paired seeds against nearest-first dispatch, two insertion heuristics, the teacher, and a
-                    rolling-horizon re-optimizer whose time limit is swept from tens of milliseconds to seconds</li>
-                <li>Demand is synthetic, replayed New York taxi trips, and both under stochastic travel times</li>
+                    rolling-horizon re-optimizer whose time limit is swept from 10 ms to 2 s</li>
+                <li>Demand is seven synthetic patterns, replayed New York taxi trips, and both under stochastic travel times</li>
               </ul>
             </div>
             <div>
               <h4>Findings</h4>
               <ul class="bullets">
-                <li>The policy decides in 5 ms on one CPU thread</li>
-                <li>At the re-optimizer's smallest time limit, the policy is better on most wait metrics</li>
-                <li>The re-optimizer matches the policy at five to fifty times its compute, depending on demand, and at about
-                    two hundred times wins the wait and ride tails</li>
-                <li>Under travel-time noise on real demand, the re-optimizer and insertion degrade more than the policy</li>
+                <li>Trained with three shuttles, the policy served every request with 6, 9 and 12 shuttles on service
+                    areas up to four times larger</li>
+                <li>Beyond that it degrades, mainly with the size of the service area; away from the training size,
+                    regret-2 insertion is the better dispatcher when waiting is weighted twice as heavily as riding</li>
+                <li>At the training size the result is a trade between waiting and riding: the policy had the shortest
+                    95th-percentile wait of fourteen dispatchers and a shorter mean wait than insertion or the
+                    re-optimizer at any time limit, with longer rides</li>
+                <li>Against the re-optimizer at one second, the policy is the better choice when a tick of waiting is
+                    weighted at about 1.75 ticks of riding or more</li>
+                <li>On replayed New York taxi demand, the re-optimizer had the shortest mean wait, followed by the policy
+                    and then insertion</li>
                 <li>Three negative results are reported, including that prolonged fine-tuning sacrifices whichever service
                     axis the reward leaves unpriced</li>
               </ul>
@@ -244,7 +252,7 @@
     
         <p>
             This infrastructure supports my dissertation, tentatively titled:
-            <strong>“Search-Distilled Dispatch for Demand-Responsive Transit: A Compute–Quality Frontier.”</strong>
+            <strong>“Search-Distilled Dispatch for Demand-Responsive Transit: Wait–Ride Trade-Offs and Zero-Shot Transfer to Larger Fleets.”</strong>
         </p>
     
         <ul class="bullets">
